@@ -1,13 +1,23 @@
 apply plugin: 'com.android.application'
 
 android {
+    signingConfigs {
+        stable {
+            if (System.getenv("KEYSTORE_PATH")) {
+                storeFile file(System.getenv("KEYSTORE_PATH"))
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
     namespace = "com.oficinarhd.asistentetcp"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.oficinarhd.asistentetcp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()
         versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -17,6 +27,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (System.getenv("KEYSTORE_PATH")) {
+                signingConfig signingConfigs.stable
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
