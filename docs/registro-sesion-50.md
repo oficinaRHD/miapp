@@ -1,9 +1,12 @@
-# Registro de sesión 50: M6 paso 6c v2 (firma con tu llave propia)
+# Registro de sesión 50: M6 paso 6c v3 (firma con tu llave propia)
 
 Fecha: 03/12/2026
 
+## Corrección (v3)
+La v2 escribía `versionCode (x).toInteger()`, que Groovy lee como `versionCode(x)` y falla con "Value is null" (línea de `versionCode`). Ahora escribe `versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")`. Si tu `build.gradle` ya tiene la forma rota, el script la arregla (`FIXED`). Probado en copias: limpio, repetición y estado roto. Gradle real no lo he podido ejecutar aquí.
+
 ## Qué cambia
-Reemplaza `m6-paso6c.zip` (no lo apliques). Usa los secretos que ya tienes en el repositorio: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y, si existe, `ANDROID_KEY_PASSWORD` (si no, se usa la contraseña del keystore). No hace falta el workflow `make-keystore.yml` de 6b ni el secreto `DEBUG_KEYSTORE_BASE64`.
+Reemplaza `m6-paso6c.zip` y `m6-paso6c-v2.zip`. Usa los secretos que ya tienes en el repositorio: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y, si existe, `ANDROID_KEY_PASSWORD` (si no, se usa la contraseña del keystore). No hace falta el workflow `make-keystore.yml` de 6b ni el secreto `DEBUG_KEYSTORE_BASE64`.
 
 ## Creado
 `scripts/patch-stable-install.mjs` (idempotente; no escribe nada si algo no encaja):
@@ -14,7 +17,7 @@ Sin cambios en `src/`.
 ## Aplicar
 ```bash
 cd ~/miapp && git pull
-unzip -o ~/storage/downloads/m6-paso6c-v2.zip
+unzip -o ~/storage/downloads/m6-paso6c-v3.zip
 node scripts/patch-stable-install.mjs
 git diff --stat
 git add . && git commit -m "ci: sign APK with the shared keystore and derive versionCode from run number" && git push

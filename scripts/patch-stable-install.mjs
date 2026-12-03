@@ -47,8 +47,15 @@ if (yml.includes('ANDROID_KEYSTORE_BASE64')) {
 }
 
 // --- 2. gradle
+// NOTE: Groovy reads `versionCode (x).toInteger()` as `versionCode(x)` followed by `.toInteger()` on null, so parseInt is used.
+const NEW_VC = 'versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")';
+const BROKEN_VC = 'versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()';
+if (gr.includes(BROKEN_VC)) {
+  gr = gr.replace(BROKEN_VC, NEW_VC);
+  console.log('FIXED    versionCode (previous version of this script)');
+}
 if (gr.includes('KEYSTORE_PATH')) {
-  console.log('ALREADY  build.gradle');
+  console.log('ALREADY  signing in build.gradle');
 } else {
   const hasDebug = /buildTypes\s*\{[\s\S]*?\bdebug\s*\{/.test(gr);
   const aOpen = /^android\s*\{\s*\n/m;
@@ -78,7 +85,7 @@ if (gr.includes('KEYSTORE_PATH')) {
       `${ind}            signingConfig signingConfigs.stable\n` +
       `${ind}        }\n` +
       `${ind}    }\n`);
-    gr = gr.replace(vc, 'versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()');
+    gr = gr.replace(vc, NEW_VC);
     console.log('PATCHED  build.gradle');
   }
 }
