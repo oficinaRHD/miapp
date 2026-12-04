@@ -86,13 +86,13 @@ jobs:
       - name: Rename APK
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-             asistente-tcp-debug-${{ github.run_number }}.apk
+             Asistente-TCP-ONAT-${{ github.run_number }}.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: asistente-tcp-debug-${{ github.run_number }}
-          path: asistente-tcp-debug-${{ github.run_number }}.apk
+          name: Asistente-TCP-ONAT-${{ github.run_number }}
+          path: Asistente-TCP-ONAT-${{ github.run_number }}.apk
           retention-days: 30
 
       - name: Publish GitHub Release (tags only)
@@ -103,7 +103,7 @@ jobs:
           FLAGS=""
           case "$GITHUB_REF_NAME" in *-*) FLAGS="--prerelease" ;; esac
           if [ -f docs/notas-version.md ]; then
-            gh release create "$GITHUB_REF_NAME" asistente-tcp-debug-${{ github.run_number }}.apk --title "$GITHUB_REF_NAME" $FLAGS --notes-file docs/notas-version.md
+            gh release create "$GITHUB_REF_NAME" Asistente-TCP-ONAT-${{ github.run_number }}.apk --title "$GITHUB_REF_NAME" $FLAGS --notes-file docs/notas-version.md
           else
-            gh release create "$GITHUB_REF_NAME" asistente-tcp-debug-${{ github.run_number }}.apk --title "$GITHUB_REF_NAME" $FLAGS --generate-notes
+            gh release create "$GITHUB_REF_NAME" Asistente-TCP-ONAT-${{ github.run_number }}.apk --title "$GITHUB_REF_NAME" $FLAGS --generate-notes
           fi
