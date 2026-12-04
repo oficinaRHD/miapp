@@ -1,0 +1,123 @@
+/* Stitch design tokens (design system "Asistente TCP").
+   Loaded after shell.css: overrides its color values and adds status, radius and spacing tokens.
+   Dark mode follows the phone; <html data-theme="light|dark"> forces it (same rule as shell.css). */
+:root {
+  color-scheme: light;
+
+  /* Existing tokens, Stitch values */
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-2: #ebf1ef;
+  --text: #14211f;
+  --muted: #5b6b68;
+  --line: #d5dedc;
+  --primary: #0f766e;
+  --primary-text: #ffffff;
+  --primary-soft: #d6f8f2;
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --shadow: 0 0 0 transparent;
+
+  /* New: primary container and status chips (bg + fg always go together with a label/icon) */
+  --primary-soft-text: #003733;
+  --ok-bg: #e6f4ea;
+  --ok-fg: #0d5c2b;
+  --warn-bg: #fef3c7;
+  --warn-fg: #853d06;
+  --danger-bg: #fee2e2;
+  --danger-fg: #991b1b;
+  --paid: #64748b;
+  --paid-bg: #f1f5f9;
+  --paid-fg: #334155;
+  --omitted: #94a3b8;
+  --omitted-bg: #f1f5f9;
+  --omitted-fg: #475569;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0e1514;
+    --surface: #16201f;
+    --surface-2: #1d2928;
+    --text: #e6eeec;
+    --muted: #9eafab;
+    --line: #2e3e3c;
+    --primary: #64bab0;
+    --primary-text: #00201d;
+    --primary-soft: #00504a;
+    --ok: #86efac;
+    --warn: #fcd34d;
+    --danger: #fca5a5;
+    --primary-soft-text: #b2fff5;
+    --ok-bg: #0b3b1e;
+    --ok-fg: #86efac;
+    --warn-bg: #451a03;
+    --warn-fg: #fcd34d;
+    --danger-bg: #450a0a;
+    --danger-fg: #fca5a5;
+    --paid: #94a3b8;
+    --paid-bg: #1e293b;
+    --paid-fg: #cbd5e1;
+    --omitted: #64748b;
+    --omitted-bg: #1e293b;
+    --omitted-fg: #94a3b8;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1514;
+  --surface: #16201f;
+  --surface-2: #1d2928;
+  --text: #e6eeec;
+  --muted: #9eafab;
+  --line: #2e3e3c;
+  --primary: #64bab0;
+  --primary-text: #00201d;
+  --primary-soft: #00504a;
+  --ok: #86efac;
+  --warn: #fcd34d;
+  --danger: #fca5a5;
+  --primary-soft-text: #b2fff5;
+  --ok-bg: #0b3b1e;
+  --ok-fg: #86efac;
+  --warn-bg: #451a03;
+  --warn-fg: #fcd34d;
+  --danger-bg: #450a0a;
+  --danger-fg: #fca5a5;
+  --paid: #94a3b8;
+  --paid-bg: #1e293b;
+  --paid-fg: #cbd5e1;
+  --omitted: #64748b;
+  --omitted-bg: #1e293b;
+  --omitted-fg: #94a3b8;
+}
+
+/* Shape, spacing, type and motion (theme independent) */
+:root {
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-full: 9999px;
+
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 12px;
+  --sp-lg: 16px;
+  --sp-xl: 24px;
+  --sp-xxl: 32px;
+  --page-margin: 16px;
+  --touch-min: 48px;
+
+  --font: system-ui, -apple-system, Roboto, sans-serif;
+
+  --t-state: 120ms ease-out;
+  --t-drawer-in: 240ms cubic-bezier(0.2, 0, 0, 1);
+  --t-drawer-out: 180ms cubic-bezier(0.3, 0, 1, 1);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
