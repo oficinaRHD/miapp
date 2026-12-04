@@ -33,6 +33,9 @@ android {
             }
         }
         release {
+            if (System.getenv("KEYSTORE_PATH")) {
+                signingConfig signingConfigs.stable
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
