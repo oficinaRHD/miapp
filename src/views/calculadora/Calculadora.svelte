@@ -23,6 +23,8 @@
   import { listMovementsByMonth } from '../../stores/movimientos';
   import { listObligations, updateObligation } from '../../stores/obligaciones';
   import { errorMessage } from '../../stores/perfil.svelte';
+  import Card from '../../ui/Card.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   const today = localISODate(new Date());
   const start = parseISODate(today)!;
@@ -123,24 +125,24 @@
       {#if target.upToDate}
         <p class="hint">{t.use.upToDate}</p>
       {:else}
-        <button type="button" disabled={busyCode !== null} onclick={() => void useEstimate(target, amount)}>
+        <button type="button" class="btn tonal" disabled={busyCode !== null} onclick={() => void useEstimate(target, amount)}>
           {t.use.button}
         </button>
       {/if}
     {/if}
     {#if notice && notice.code === target.codigo}
-      <p role="status">{t.use.saved(notice.label)} <a href={'#/obligaciones/' + notice.id}>{t.use.open}</a></p>
+      <p class="notice" role="status">{t.use.saved(notice.label)} <a href={'#/obligaciones/' + notice.id}>{t.use.open}</a></p>
     {/if}
   </div>
 {/snippet}
 
-<section>
+<section class="page">
   <h2>{t.title}</h2>
 
   <div class="nav">
-    <button type="button" aria-label={t.prevMonth} onclick={() => move(-1)}>‹</button>
-    <h3>{monthName(month)} {year}</h3>
-    <button type="button" aria-label={t.nextMonth} onclick={() => move(1)}>›</button>
+    <button type="button" class="step" aria-label={t.prevMonth} onclick={() => move(-1)}>‹</button>
+    <h3 class="num">{monthName(month)} {year}</h3>
+    <button type="button" class="step" aria-label={t.nextMonth} onclick={() => move(1)}>›</button>
   </div>
 
   {#if error}
@@ -150,82 +152,86 @@
   {:else}
     <p class="hint">{t.lead}</p>
     {#if totals.ingresos === 0}
-      <p>{t.noIncome} <a href="#/registro">{t.goRegistro}</a></p>
+      <p class="warn">{t.noIncome} <a href="#/registro">{t.goRegistro}</a></p>
     {/if}
 
-    <label for="cv-ventas">{t.ventasLabel}</label>
-    <input
-      id="cv-ventas"
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      aria-invalid={evaluation.errors.includes('ventas-invalid') || evaluation.errors.includes('ventas-exceeds')}
-      bind:value={draft.ventasText}
-    />
-    <p class="hint">{t.ventasHint}</p>
+    <Card>
+      <label for="cv-ventas">{t.ventasLabel}</label>
+      <input
+        id="cv-ventas"
+        class="money num"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        aria-invalid={evaluation.errors.includes('ventas-invalid') || evaluation.errors.includes('ventas-exceeds')}
+        bind:value={draft.ventasText}
+      />
+      <p class="hint">{t.ventasHint}</p>
 
-    <label for="cv-ingresos">{t.ingresosLabel}</label>
-    <input
-      id="cv-ingresos"
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      aria-invalid={evaluation.errors.includes('ingresos-invalid')}
-      bind:value={draft.ingresosText}
-    />
-    <p class="hint">{t.ingresosHint}</p>
+      <label for="cv-ingresos">{t.ingresosLabel}</label>
+      <input
+        id="cv-ingresos"
+        class="money num"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        aria-invalid={evaluation.errors.includes('ingresos-invalid')}
+        bind:value={draft.ingresosText}
+      />
+      <p class="hint">{t.ingresosHint}</p>
 
-    {#if edited}
-      <button type="button" onclick={() => (draft = draftFromTotals(totals))}>{t.reset}</button>
-    {/if}
+      {#if edited}
+        <button type="button" class="btn" onclick={() => (draft = draftFromTotals(totals))}>{t.reset}</button>
+      {/if}
 
-    {#each evaluation.errors as e (e)}
-      <p class="error" role="alert">{t.error(e)}</p>
-    {/each}
+      {#each evaluation.errors as e (e)}
+        <p class="error" role="alert">{t.error(e)}</p>
+      {/each}
+    </Card>
 
     {#if evaluation.result}
       {@const r = evaluation.result}
-      <div class="card">
+      <Card>
         <h3>{tributoName('0114022')} · 0114022</h3>
         <dl>
-          <div><dt>{t.base}</dt><dd>{formatCup(r.ventas)}</dd></div>
-          <div><dt>{t.rate}</dt><dd>{percentText(CALC_INFO.salesRateBp)}</dd></div>
-          <div class="strong"><dt>{t.tax}</dt><dd>{formatCup(r.ventasTax)}</dd></div>
+          <div><dt>{t.base}</dt><dd class="num">{formatCup(r.ventas)}</dd></div>
+          <div><dt>{t.rate}</dt><dd class="num">{percentText(CALC_INFO.salesRateBp)}</dd></div>
+          <div class="strong"><dt>{t.tax}</dt><dd class="num">{formatCup(r.ventasTax)}</dd></div>
         </dl>
         {#if targets}
           {@render useBlock(targets.ventas, r.ventasTax)}
         {/if}
-      </div>
+      </Card>
 
-      <div class="card">
+      <Card>
         <h3>{tributoName('0510122')} · 0510122</h3>
         <dl>
-          <div><dt>{t.base}</dt><dd>{formatCup(r.ingresos)}</dd></div>
-          <div><dt>{t.exempt}</dt><dd>{formatCup(CALC_INFO.exemptMinimum)}</dd></div>
-          <div><dt>{t.rate}</dt><dd>{t.rateOverExcess(percentText(CALC_INFO.isipRateBp))}</dd></div>
-          <div class="strong"><dt>{t.tax}</dt><dd>{formatCup(r.isipTax)}</dd></div>
+          <div><dt>{t.base}</dt><dd class="num">{formatCup(r.ingresos)}</dd></div>
+          <div><dt>{t.exempt}</dt><dd class="num">{formatCup(CALC_INFO.exemptMinimum)}</dd></div>
+          <div><dt>{t.rate}</dt><dd class="num">{t.rateOverExcess(percentText(CALC_INFO.isipRateBp))}</dd></div>
+          <div class="strong"><dt>{t.tax}</dt><dd class="num">{formatCup(r.isipTax)}</dd></div>
         </dl>
         {#if targets}
           {@render useBlock(targets.isip, r.isipTax)}
         {/if}
-      </div>
+      </Card>
 
-      <div class="card total">
+      <Card highlight>
         <h3>{t.totalTitle}</h3>
-        <p class="big">{formatCup(r.total)}</p>
-      </div>
+        <p class="big num">{formatCup(r.total)}</p>
+      </Card>
 
       {#if discount}
-        <div class="card">
+        <Card>
           <h3>{t.discount.title}</h3>
           <p class="hint">{t.discount.lead(percentText(CALC_INFO.discountRateBp))}</p>
           <dl>
-            <div><dt>{tributoName('0114022')}</dt><dd>{formatCup(discount.ventas.total)}</dd></div>
-            <div><dt>{tributoName('0510122')}</dt><dd>{formatCup(discount.isip.total)}</dd></div>
-            <div class="strong"><dt>{t.discount.total}</dt><dd>{formatCup(discount.total)}</dd></div>
-            <div><dt>{t.discount.saved}</dt><dd>{formatCup(discount.saved)}</dd></div>
+            <div><dt>{tributoName('0114022')}</dt><dd class="num">{formatCup(discount.ventas.total)}</dd></div>
+            <div><dt>{tributoName('0510122')}</dt><dd class="num">{formatCup(discount.isip.total)}</dd></div>
+            <div class="strong"><dt>{t.discount.total}</dt><dd class="num">{formatCup(discount.total)}</dd></div>
+            <div><dt>{t.discount.saved}</dt><dd class="num">{formatCup(discount.saved)}</dd></div>
           </dl>
-        </div>
+        </Card>
       {/if}
 
       {#if useError}
@@ -233,92 +239,207 @@
       {/if}
     {/if}
 
-    <p class="note">{t.disclaimer}</p>
-    <p class="note">{t.exceptionNote}</p>
+    <p class="note"><Icon name="info" size={18} /><span>{t.disclaimer}</span></p>
+    <p class="note"><Icon name="info" size={18} /><span>{t.exceptionNote}</span></p>
   {/if}
 </section>
 
 <style>
-  section {
+  .page {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--sp-lg);
   }
-  h2,
-  h3,
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
   p {
     margin: 0;
   }
+
+  /* Month selector */
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--sp-sm);
+    padding: var(--sp-xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
   }
-  button {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  .nav h3 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .step {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    border: none;
+    border-radius: var(--r-md);
     background: transparent;
-    color: inherit;
+    color: var(--text);
     font: inherit;
+    font-size: 28px;
+    line-height: 1;
+    transition: background var(--t-state);
+  }
+  .step:active {
+    background: var(--surface-2);
+  }
+
+  /* Fields */
+  label {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
   }
   input[type='text'] {
     width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
     box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
     font-size: 16px;
   }
-  .hint,
-  .note {
-    font-size: 0.85em;
-    opacity: 0.75;
+  input[aria-invalid='true'] {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+  .money {
+    min-height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  /* Messages */
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .warn {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    font-weight: 600;
+  }
+  .warn a,
+  .notice a {
+    color: inherit;
+    text-decoration: underline;
   }
   .error {
-    color: #d32f2f;
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    font-weight: 600;
   }
-  .card {
-    padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-    border-radius: 8px;
+  .notice {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    font-weight: 600;
   }
-  .card h3 {
-    margin-bottom: 8px;
-    font-size: 1em;
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-sm);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
   }
+
+  /* Result cards */
   dl {
+    display: flex;
+    flex-direction: column;
     margin: 0;
   }
   dl div {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 4px 0;
+    gap: var(--sp-md);
+    padding: var(--sp-sm) 0;
+    border-top: 1px solid var(--line);
+  }
+  dl div:first-child {
+    border-top: none;
+    padding-top: 0;
   }
   dt {
-    opacity: 0.8;
+    color: var(--muted);
   }
   dd {
     margin: 0;
     text-align: right;
   }
-  .strong {
+  .strong dt {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .strong dd {
+    color: var(--primary);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .big {
+    color: var(--primary);
+    font-size: 28px;
+    line-height: 36px;
     font-weight: 700;
   }
   .use {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--sp-sm);
+    padding-top: var(--sp-md);
+    border-top: 1px solid var(--line);
   }
-  .total {
-    border-width: 2px;
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background var(--t-state);
   }
-  .big {
-    font-size: 1.5em;
-    font-weight: 700;
+  .btn:active {
+    background: var(--surface-2);
+  }
+  .btn.tonal {
+    border-color: transparent;
+    background: var(--primary-soft);
+    color: var(--primary-soft-text);
+  }
+  .btn:disabled {
+    opacity: 0.5;
   }
 </style>

@@ -4,54 +4,103 @@
   import { APP_VERSION } from '../../app/version';
   import { RULES_VERSION } from '../../domain/tributos.catalog';
   import { esAcerca as t } from '../../i18n/acerca';
+  import Card from '../../ui/Card.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   const rows = aboutRows({ appVersion: APP_VERSION, rulesVersion: RULES_VERSION });
 </script>
 
-<section>
-  <p><a href="#/ajustes">{t.back}</a></p>
+<section class="page">
+  <a class="back" href="#/ajustes">{t.back}</a>
   <h1>{t.title}</h1>
-  <p><strong>{t.appName}</strong></p>
+  <p class="app">{t.appName}</p>
 
-  <dl>
-    {#each rows as row (row.key)}
-      <dt>{t.rows[row.key]}</dt>
-      <dd>{row.value}</dd>
-    {/each}
-  </dl>
-  <p class="note">{t.rulesNote}</p>
+  <Card>
+    <dl>
+      {#each rows as row (row.key)}
+        <div>
+          <dt>{t.rows[row.key]}</dt>
+          <dd class="num">{row.value}</dd>
+        </div>
+      {/each}
+    </dl>
+  </Card>
+
+  <p class="hint">{t.rulesNote}</p>
   <p>{t.offline}</p>
 
-  <div class="card">
-    <h2>{t.disclaimerTitle}</h2>
+  <Card>
+    <h2><Icon name="info" size={20} /> {t.disclaimerTitle}</h2>
     <p>{t.disclaimer}</p>
-  </div>
+  </Card>
 </section>
 
 <style>
-  dl {
-    margin: 16px 0 8px;
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
   }
-  dt {
-    font-size: 0.9rem;
-    opacity: 0.8;
-  }
-  dd {
-    margin: 0 0 12px;
-    font-weight: 600;
-  }
-  .card {
-    margin: 16px 0;
-    padding: 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-sm);
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
   }
-  .note {
-    font-size: 0.9rem;
-    opacity: 0.8;
+  p {
+    margin: 0;
+  }
+  .app {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--touch-min);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  dl {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-md);
+    padding: var(--sp-sm) 0;
+    border-top: 1px solid var(--line);
+  }
+  dl div:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
   }
 </style>

@@ -15,6 +15,8 @@
   import { esFeriados as t } from '../../i18n/feriados';
   import { listFeriados, saveFeriados } from '../../stores/feriados';
   import { refreshHolidays } from '../../stores/holidays.svelte';
+  import Card from '../../ui/Card.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   let list = $state<FeriadoItem[]>([]);
   let fecha = $state('');
@@ -102,117 +104,259 @@
   }
 </script>
 
-<section>
-  <p><a href="#/ajustes">{t.back}</a></p>
+<section class="page">
+  <a class="back" href="#/ajustes">{t.back}</a>
   <h1>{t.title}</h1>
   <p>{t.intro}</p>
 
   {#if list.length === 0}
-    <p class="note">{t.emptyWarning}</p>
+    <p class="warn"><Icon name="warning" size={20} /><span>{t.emptyWarning}</span></p>
   {/if}
 
   {#if message}
-    <p role={message.kind === 'error' ? 'alert' : 'status'}>
-      {message.text}
+    <p class="msg {message.kind}" role={message.kind === 'error' ? 'alert' : 'status'}>
+      <span>{message.text}</span>
       {#if removed && message.kind === 'ok'}
         <button type="button" class="undo" onclick={undo} disabled={busy}>{t.undo}</button>
       {/if}
     </p>
   {/if}
 
-  <div class="card">
+  <Card>
     <h2>{t.fixedTitle}</h2>
-    <p class="note">{t.fixedBody}</p>
+    <p class="hint">{t.fixedBody}</p>
     <label class="field">
       <span>{t.fixedYear}</span>
       <input type="number" inputmode="numeric" bind:value={year} min="1900" max="2200" />
     </label>
-    <button type="button" onclick={addFixed} disabled={busy}>{t.fixedButton}</button>
-  </div>
+    <button type="button" class="btn tonal" onclick={addFixed} disabled={busy}>{t.fixedButton}</button>
+  </Card>
 
-  <form class="card" onsubmit={add} novalidate>
-    <h2>{t.addTitle}</h2>
-    <label class="field">
-      <span>{t.dateLabel}</span>
-      <input type="date" bind:value={fecha} />
-    </label>
-    <label class="field">
-      <span>{t.nameLabel}</span>
-      <input type="text" bind:value={nombre} maxlength="80" placeholder={t.namePlaceholder} />
-    </label>
-    {#if formError}
-      <p role="alert" class="error">{t.errors[formError]}</p>
-    {/if}
-    <button type="submit" disabled={busy}>{t.add}</button>
-  </form>
+  <Card>
+    <form onsubmit={add} novalidate>
+      <h2>{t.addTitle}</h2>
+      <label class="field">
+        <span>{t.dateLabel}</span>
+        <input type="date" bind:value={fecha} />
+      </label>
+      <label class="field">
+        <span>{t.nameLabel}</span>
+        <input type="text" bind:value={nombre} maxlength="80" placeholder={t.namePlaceholder} />
+      </label>
+      {#if formError}
+        <p role="alert" class="msg error">{t.errors[formError]}</p>
+      {/if}
+      <button type="submit" class="btn primary" disabled={busy}>{t.add}</button>
+    </form>
+  </Card>
 
   <h2>{t.listTitle}</h2>
   {#if list.length === 0}
-    <p>{t.empty}</p>
+    <p class="hint">{t.empty}</p>
   {:else}
-    <p class="note">{t.count(list.length)}</p>
+    <p class="hint num">{t.count(list.length)}</p>
     {#each groups as group (group.year)}
-      <h3>{group.year}</h3>
-      <ul>
-        {#each group.items as item (item.fecha)}
-          <li class="card row">
-            <span class="info">
-              <strong>{feriadoDateText(item.fecha)}</strong>
-              <span class="note">{item.nombre}</span>
-            </span>
-            <button type="button" onclick={() => remove(item)} disabled={busy}>{t.remove}</button>
-          </li>
-        {/each}
-      </ul>
+      <div class="block">
+        <div class="block-head"><h3 class="num">{group.year}</h3></div>
+        <ul>
+          {#each group.items as item (item.fecha)}
+            <li>
+              <Card>
+                <div class="row">
+                  <span class="info">
+                    <strong class="num">{feriadoDateText(item.fecha)}</strong>
+                    <span class="hint">{item.nombre}</span>
+                  </span>
+                  <button type="button" class="btn danger small" onclick={() => remove(item)} disabled={busy}>{t.remove}</button>
+                </div>
+              </Card>
+            </li>
+          {/each}
+        </ul>
+      </div>
     {/each}
   {/if}
 </section>
 
 <style>
-  .card {
-    margin: 12px 0;
-    padding: 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  .page,
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
   }
   h2 {
-    margin: 12px 0 8px;
-    font-size: 1.05rem;
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
   }
   h3 {
-    margin: 12px 0 4px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
   }
+  p {
+    margin: 0;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--touch-min);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Messages */
+  .warn {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-sm);
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    font-weight: 600;
+  }
+  .msg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-sm);
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    font-weight: 600;
+  }
+  .msg.ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .msg.error {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+  }
+  .undo {
+    min-height: 40px;
+    padding: 0 var(--sp-md);
+    border: 1px solid currentColor;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  /* Fields */
   .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 8px 0;
+    gap: var(--sp-xs);
   }
-  button {
+  .field span {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+  input[type='number'],
+  input[type='date'],
+  input[type='text'] {
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background var(--t-state);
+  }
+  .btn:active {
+    background: var(--surface-2);
+  }
+  .btn.tonal {
+    border-color: transparent;
+    background: var(--primary-soft);
+    color: var(--primary-soft-text);
+  }
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn.small {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 var(--sp-md);
+    font-size: 14px;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  /* Holiday list */
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  .block-head {
+    padding-bottom: var(--sp-xs);
+    border-bottom: 1px solid var(--line);
   }
   ul {
-    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
     margin: 0;
     padding: 0;
+    list-style: none;
   }
   .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 8px 0;
+    gap: var(--sp-md);
   }
   .info {
     display: flex;
     flex-direction: column;
+    gap: var(--sp-xs);
     min-width: 0;
-  }
-  .note {
-    font-size: 0.9rem;
-  }
-  .undo {
-    margin-left: 8px;
   }
 </style>

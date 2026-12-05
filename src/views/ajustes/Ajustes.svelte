@@ -2,10 +2,11 @@
   // V14: hub of settings. Only links; no data and no fiscal logic.
   import { AJUSTES_MENU } from '../../app/ajustesMenu';
   import { esAjustes as t } from '../../i18n/ajustes';
+  import Card from '../../ui/Card.svelte';
 </script>
 
-<section>
-  <p><a href="#/">{t.back}</a></p>
+<section class="page">
+  <a class="back" href="#/">{t.back}</a>
   <h1>{t.title}</h1>
 
   <ul>
@@ -13,14 +14,25 @@
       {@const text = t.entries[entry.id]}
       <li>
         {#if entry.ruta}
-          <a class="item" href={'#' + entry.ruta}>
-            <strong>{text.label}</strong>
-            <span>{text.hint}</span>
-          </a>
+          <Card href={'#' + entry.ruta}>
+            <div class="item">
+              <span class="txt">
+                <strong>{text.label}</strong>
+                <span class="hint">{text.hint}</span>
+              </span>
+              <span class="chev" aria-hidden="true">›</span>
+            </div>
+          </Card>
         {:else}
-          <div class="item disabled" aria-disabled="true">
-            <strong>{text.label}</strong>
-            <span>{text.hint} {t.soon}.</span>
+          <div class="disabled" aria-disabled="true">
+            <Card>
+              <div class="item">
+                <span class="txt">
+                  <strong>{text.label}</strong>
+                  <span class="hint">{text.hint} {t.soon}.</span>
+                </span>
+              </div>
+            </Card>
           </div>
         {/if}
       </li>
@@ -29,28 +41,62 @@
 </section>
 
 <style>
-  ul {
-    list-style: none;
-    margin: 16px 0;
-    padding: 0;
+  .page {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--sp-md);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--touch-min);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .item {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
-    color: inherit;
-    text-decoration: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-md);
+    min-height: 32px;
   }
-  .item span {
-    font-size: 0.9rem;
-    opacity: 0.8;
+  .txt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xs);
+    min-width: 0;
+  }
+  .txt strong {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .chev {
+    color: var(--muted);
+    font-size: 28px;
+    line-height: 1;
   }
   .disabled {
     opacity: 0.55;
