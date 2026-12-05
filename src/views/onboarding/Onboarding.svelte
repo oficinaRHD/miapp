@@ -35,6 +35,7 @@
   import { saveNotificationPermission } from '../../stores/ajustes';
   import { addObligationDrafts } from '../../stores/obligaciones';
   import { errorMessage, perfilStore, savePerfil } from '../../stores/perfil.svelte';
+  import Card from '../../ui/Card.svelte';
 
   const tributos = onboardingTributos();
   const today = localISODate(new Date());
@@ -107,7 +108,12 @@
 </script>
 
 <section class="wizard">
-  <p class="hint">{t.stepLabel(stepNumber(step), ONBOARDING_TOTAL_STEPS)}</p>
+  <div class="progress">
+    <p class="hint num">{t.stepLabel(stepNumber(step), ONBOARDING_TOTAL_STEPS)}</p>
+    <div class="bar" aria-hidden="true">
+      <div class="fill" style:width={(stepNumber(step) / ONBOARDING_TOTAL_STEPS) * 100 + '%'}></div>
+    </div>
+  </div>
 
   <form
     novalidate
@@ -119,88 +125,94 @@
     {#if step === 'bienvenida'}
       <h2>{t.welcomeTitle}</h2>
       <p>{t.welcomeLead}</p>
-      <ul>
-        {#each t.welcomePoints as point}
-          <li>{point}</li>
-        {/each}
-      </ul>
+      <Card>
+        <ul class="points">
+          {#each t.welcomePoints as point}
+            <li>{point}</li>
+          {/each}
+        </ul>
+      </Card>
     {:else if step === 'perfil'}
       <h2>{t.profileTitle}</h2>
 
-      <label for="ob-name">{t.nameLabel}</label>
-      <input
-        id="ob-name"
-        type="text"
-        autocomplete="off"
-        aria-invalid={showErrors && errors.length > 0}
-        bind:value={draft.nombreVisible}
-      />
-      <p class="hint">{t.nameHint}</p>
-      {#if showErrors && errors.includes('name-required')}
-        <p class="error" role="alert">{t.nameRequired}</p>
-      {/if}
-      {#if showErrors && errors.includes('name-too-long')}
-        <p class="error" role="alert">{t.nameTooLong(NAME_MAX)}</p>
-      {/if}
-
-      <label for="ob-activity-code">{t.activityCodeLabel}</label>
-      <input
-        id="ob-activity-code"
-        type="text"
-        inputmode="numeric"
-        autocomplete="off"
-        bind:value={draft.actividadCodigo}
-      />
-
-      <label for="ob-activity-name">{t.activityNameLabel}</label>
-      <input
-        id="ob-activity-name"
-        type="text"
-        autocomplete="off"
-        bind:value={draft.actividadNombre}
-      />
-
-      <label class="check">
+      <Card>
+        <label for="ob-name">{t.nameLabel}</label>
         <input
-          type="checkbox"
-          checked={draft.tieneEmpleados}
-          onchange={(e) => (draft = setTieneEmpleados(draft, e.currentTarget.checked))}
+          id="ob-name"
+          type="text"
+          autocomplete="off"
+          aria-invalid={showErrors && errors.length > 0}
+          bind:value={draft.nombreVisible}
         />
-        <span>{t.employeesLabel}</span>
-      </label>
-      <p class="hint">{t.employeesHint}</p>
+        <p class="hint">{t.nameHint}</p>
+        {#if showErrors && errors.includes('name-required')}
+          <p class="error" role="alert">{t.nameRequired}</p>
+        {/if}
+        {#if showErrors && errors.includes('name-too-long')}
+          <p class="error" role="alert">{t.nameTooLong(NAME_MAX)}</p>
+        {/if}
+
+        <label for="ob-activity-code">{t.activityCodeLabel}</label>
+        <input
+          id="ob-activity-code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          bind:value={draft.actividadCodigo}
+        />
+
+        <label for="ob-activity-name">{t.activityNameLabel}</label>
+        <input
+          id="ob-activity-name"
+          type="text"
+          autocomplete="off"
+          bind:value={draft.actividadNombre}
+        />
+
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={draft.tieneEmpleados}
+            onchange={(e) => (draft = setTieneEmpleados(draft, e.currentTarget.checked))}
+          />
+          <span>{t.employeesLabel}</span>
+        </label>
+        <p class="hint">{t.employeesHint}</p>
+      </Card>
     {:else if step === 'tributos'}
       <h2>{t.tributosTitle}</h2>
       <p>{t.tributosLead}</p>
       <p class="hint">{t.tributosEventualHint}</p>
 
-      <ul class="tributos">
-        {#each tributos as tr (tr.code)}
-          <li>
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={draft.tributosActivos.includes(tr.code)}
-                onchange={() => (draft = toggleTributo(draft, tr.code))}
-              />
-              <span>
-                <strong>{tr.shortName}</strong>
-                <small>
-                  {tr.code} · {t.periodicity[tr.periodicity]}{tr.requiresEmployees
-                    ? ` · ${t.withEmployeesTag}`
-                    : ''}
-                </small>
-              </span>
-            </label>
-          </li>
-        {/each}
-      </ul>
+      <Card>
+        <ul class="tributos">
+          {#each tributos as tr (tr.code)}
+            <li>
+              <label class="check">
+                <input
+                  type="checkbox"
+                  checked={draft.tributosActivos.includes(tr.code)}
+                  onchange={() => (draft = toggleTributo(draft, tr.code))}
+                />
+                <span>
+                  <strong>{tr.shortName}</strong>
+                  <small>
+                    {tr.code} · {t.periodicity[tr.periodicity]}{tr.requiresEmployees
+                      ? ` · ${t.withEmployeesTag}`
+                      : ''}
+                  </small>
+                </span>
+              </label>
+            </li>
+          {/each}
+        </ul>
+      </Card>
 
       {#if showErrors && errors.includes('tributos-required')}
         <p class="error" role="alert">{t.tributosRequired}</p>
       {/if}
       {#if draft.tributosEditados}
-        <button type="button" onclick={() => (draft = resetTributos(draft))}>
+        <button type="button" class="btn" onclick={() => (draft = resetTributos(draft))}>
           {t.resetSuggestion}
         </button>
       {/if}
@@ -208,7 +220,7 @@
       <h2>{t.notifTitle}</h2>
       <p>{t.notifLead}</p>
 
-      <p role="status">
+      <p role="status" class="status" class:granted={draft.notificationPermission === 'granted'}>
         {#if draft.notificationPermission === 'granted'}
           {t.notifStatusGranted}
         {:else if draft.notificationPermission === 'denied'}
@@ -219,39 +231,41 @@
       </p>
 
       {#if draft.notificationPermission !== 'granted'}
-        <button type="button" onclick={askPermission} disabled={busy}>{t.notifAllow}</button>
+        <button type="button" class="btn tonal" onclick={askPermission} disabled={busy}>{t.notifAllow}</button>
       {/if}
     {:else}
       <h2>{t.datesTitle}</h2>
       <p>{t.datesLead(yearOf(today))}</p>
 
-      <label class="check">
-        <input
-          type="radio"
-          name="ob-mode"
-          checked={draft.fechasModo === 'patron'}
-          onchange={() => (draft = setYearMode(draft, 'patron'))}
-        />
-        <span>
-          <strong>{t.modePattern}</strong>
-          <small>{t.modePatternHint}</small>
-        </span>
-      </label>
-      <label class="check">
-        <input
-          type="radio"
-          name="ob-mode"
-          checked={draft.fechasModo === 'vector'}
-          onchange={() => (draft = setYearMode(draft, 'vector'))}
-        />
-        <span>
-          <strong>{t.modeVector}</strong>
-          <small>{t.modeVectorHint}</small>
-        </span>
-      </label>
+      <Card>
+        <label class="check">
+          <input
+            type="radio"
+            name="ob-mode"
+            checked={draft.fechasModo === 'patron'}
+            onchange={() => (draft = setYearMode(draft, 'patron'))}
+          />
+          <span>
+            <strong>{t.modePattern}</strong>
+            <small>{t.modePatternHint}</small>
+          </span>
+        </label>
+        <label class="check">
+          <input
+            type="radio"
+            name="ob-mode"
+            checked={draft.fechasModo === 'vector'}
+            onchange={() => (draft = setYearMode(draft, 'vector'))}
+          />
+          <span>
+            <strong>{t.modeVector}</strong>
+            <small>{t.modeVectorHint}</small>
+          </span>
+        </label>
+      </Card>
 
       {#if summary.first && summary.last}
-        <p>{t.summary(summary.count, summary.first, summary.last)}</p>
+        <p class="num">{t.summary(summary.count, summary.first, summary.last)}</p>
       {:else}
         <p>{t.summaryNone}</p>
       {/if}
@@ -265,7 +279,7 @@
               <div class="date-row">
                 <label for={'ob-date-' + key}>
                   {row.periodoEtiqueta}
-                  <small>{t.patternPrefix}: {pattern[key]}</small>
+                  <small class="num">{t.patternPrefix}: {pattern[key]}</small>
                 </label>
                 <input
                   id={'ob-date-' + key}
@@ -289,9 +303,9 @@
 
     <div class="actions">
       {#if prevStep(step)}
-        <button type="button" onclick={back} disabled={busy}>{t.back}</button>
+        <button type="button" class="btn" onclick={back} disabled={busy}>{t.back}</button>
       {/if}
-      <button type="submit" disabled={busy}>
+      <button type="submit" class="btn primary" disabled={busy}>
         {step === 'bienvenida' ? t.start : nextStep(step) === null ? t.finish : t.next}
       </button>
     </div>
@@ -303,68 +317,166 @@
   form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--sp-md);
   }
   h2,
   p {
     margin: 0;
   }
+  h2 {
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
+  .progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xs);
+  }
+  .bar {
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width var(--t-state);
+  }
+  label:not(.check) {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
   input[type='text'],
   input[type='date'] {
     width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
     box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
     font-size: 16px;
   }
-  button {
-    min-height: 44px;
+  input[aria-invalid='true'] {
+    border-color: var(--danger);
+    border-width: 2px;
   }
   .check {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 44px;
+    gap: var(--sp-md);
+    min-height: var(--touch-min);
   }
   .check input {
     flex: none;
     width: 24px;
     height: 24px;
+    accent-color: var(--primary);
   }
   .check small,
   .date-row small {
     display: block;
-    opacity: 0.75;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .points {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-sm);
+    margin: 0;
+    padding-left: var(--sp-xl);
   }
   .tributos {
-    list-style: none;
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
+    list-style: none;
+  }
+  .tributos li + li {
+    border-top: 1px solid var(--line);
   }
   fieldset {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--sp-md);
     margin: 0;
-    padding: 8px 12px;
+    padding: var(--sp-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  legend {
+    padding: 0 var(--sp-xs);
+    font-weight: 600;
   }
   .date-row {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--sp-xs);
   }
   .hint {
-    opacity: 0.75;
-    font-size: 0.9em;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .status {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    font-weight: 600;
+  }
+  .status.granted {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
   }
   .error {
-    color: #d32f2f;
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    font-weight: 600;
   }
   .actions {
     display: flex;
-    gap: 8px;
+    gap: var(--sp-sm);
   }
-  .actions button {
+  .actions .btn {
     flex: 1;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background var(--t-state);
+  }
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .btn.tonal {
+    border-color: transparent;
+    background: var(--primary-soft);
+    color: var(--primary-soft-text);
+  }
+  .btn:disabled {
+    opacity: 0.5;
   }
 </style>

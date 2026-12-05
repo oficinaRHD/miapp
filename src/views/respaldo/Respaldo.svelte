@@ -25,6 +25,8 @@
   } from '../../app/respaldo';
   import { todayLocal } from '../../app/today';
   import { esRespaldo as t } from '../../i18n/respaldo';
+  import Card from '../../ui/Card.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   type Message = { kind: 'ok' | 'error'; text: string };
 
@@ -140,27 +142,27 @@
   }
 </script>
 
-<section>
-  <p><a href="#/">{t.back}</a></p>
+<section class="page">
+  <a class="back" href="#/">{t.back}</a>
   <h1>{t.title}</h1>
-  <p>{t.intro}</p>
+  <p class="hint">{t.intro}</p>
 
   {#if message}
-    <p role={message.kind === 'error' ? 'alert' : 'status'} class={message.kind}>{message.text}</p>
+    <p role={message.kind === 'error' ? 'alert' : 'status'} class="msg {message.kind}">{message.text}</p>
   {/if}
 
-  <div class="card">
+  <Card tone={status.status === 'due' ? 'danger' : undefined}>
     <h2>{t.lastTitle}</h2>
     {#if status.status === 'never'}
-      <p>{t.never}</p>
+      <p class="warn"><Icon name="warning" size={20} /><span>{t.never}</span></p>
     {:else if status.status === 'due' && status.days !== null}
-      <p class="warn">{t.lastDue(lastDate, status.days)}</p>
+      <p class="warn"><Icon name="warning" size={20} /><span>{t.lastDue(lastDate, status.days)}</span></p>
     {:else if status.days !== null}
-      <p>{t.lastOk(lastDate, status.days)}</p>
+      <p class="okline"><Icon name="check" size={20} /><span>{t.lastOk(lastDate, status.days)}</span></p>
     {/if}
-  </div>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.exportTitle}</h2>
     <p>{t.exportBody}</p>
     <label class="check">
@@ -168,40 +170,40 @@
       <span>{t.includePersonal}</span>
     </label>
     {#if includePersonal}
-      <p class="warn">{t.includePersonalWarn}</p>
+      <p class="warn"><Icon name="warning" size={20} /><span>{t.includePersonalWarn}</span></p>
     {/if}
     <label class="check">
       <input type="checkbox" bind:checked={reminder} onchange={onReminder} />
       <span>{t.reminder}</span>
     </label>
-    <p class="note">{t.reminderNote}</p>
-    <button type="button" onclick={doExport} disabled={busy}>
+    <p class="hint">{t.reminderNote}</p>
+    <button type="button" class="btn primary" onclick={doExport} disabled={busy}>
       {busy ? t.exporting : t.exportButton}
     </button>
-  </div>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.importTitle}</h2>
     <p>{t.importBody}</p>
     {#if confirmImport}
-      <p class="warn">{t.importWarn}</p>
-      <p class="note">{t.importNote}</p>
+      <p class="warn"><Icon name="warning" size={20} /><span>{t.importWarn}</span></p>
+      <p class="hint">{t.importNote}</p>
       <div class="row">
-        <button type="button" onclick={doImport} disabled={busy}>
+        <button type="button" class="btn primary" onclick={doImport} disabled={busy}>
           {busy ? t.importing : t.importPick}
         </button>
-        <button type="button" onclick={() => (confirmImport = false)} disabled={busy}>
+        <button type="button" class="btn" onclick={() => (confirmImport = false)} disabled={busy}>
           {t.cancel}
         </button>
       </div>
     {:else}
-      <button type="button" onclick={() => (confirmImport = true)} disabled={busy}>
+      <button type="button" class="btn" onclick={() => (confirmImport = true)} disabled={busy}>
         {t.importButton}
       </button>
     {/if}
-  </div>
+  </Card>
 
-  <div class="card">
+  <Card tone="danger">
     <h2>{t.wipeTitle}</h2>
     <p>{t.wipeBody}</p>
     {#if confirmWipe}
@@ -210,11 +212,12 @@
         <input type="text" bind:value={wipeText} autocomplete="off" autocapitalize="characters" />
       </label>
       <div class="row">
-        <button type="button" class="danger" onclick={doWipe} disabled={busy || !wipeReady}>
+        <button type="button" class="btn danger solid" onclick={doWipe} disabled={busy || !wipeReady}>
           {busy ? t.wiping : t.wipeConfirm}
         </button>
         <button
           type="button"
+          class="btn"
           onclick={() => {
             confirmWipe = false;
             wipeText = '';
@@ -225,55 +228,145 @@
         </button>
       </div>
     {:else}
-      <button type="button" class="danger" onclick={() => (confirmWipe = true)} disabled={busy}>
+      <button type="button" class="btn danger" onclick={() => (confirmWipe = true)} disabled={busy}>
         {t.wipeButton}
       </button>
     {/if}
-  </div>
+  </Card>
 </section>
 
 <style>
-  .card {
-    margin: 16px 0;
-    padding: 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 1.05rem;
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
   }
-  button {
-    min-height: 44px;
-    padding: 0 12px;
+  p {
+    margin: 0;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--touch-min);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .msg {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    font-weight: 600;
+  }
+  .msg.ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .msg.error {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+  }
+  .warn,
+  .okline {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-sm);
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    font-weight: 600;
+  }
+  .warn {
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+  }
+  .okline {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
   }
   .row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--sp-sm);
   }
   .check {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
+    gap: var(--sp-md);
+    min-height: var(--touch-min);
+  }
+  .check input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    accent-color: var(--primary);
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 8px;
+    gap: var(--sp-xs);
+  }
+  .field span {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
   }
   .field input {
-    min-height: 44px;
-    padding: 0 8px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
   }
-  .note {
-    font-size: 0.9rem;
-    opacity: 0.8;
-  }
-  .warn,
-  .error {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
     font-weight: 600;
+    transition: background var(--t-state);
+  }
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn.danger.solid {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn:disabled {
+    opacity: 0.5;
   }
 </style>

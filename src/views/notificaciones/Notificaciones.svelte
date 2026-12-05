@@ -31,6 +31,7 @@
     saveReminderSettings,
   } from '../../stores/avisos';
   import { esNotificaciones as t, offsetLabel, resultText, testText } from '../../i18n/notificaciones';
+  import Card from '../../ui/Card.svelte';
 
   type Message = { kind: 'ok' | 'error'; text: string };
 
@@ -125,25 +126,25 @@
   }
 </script>
 
-<section>
-  <p><a href="#/">{t.back}</a></p>
+<section class="page">
+  <a class="back" href="#/">{t.back}</a>
   <h1>{t.title}</h1>
 
   {#if message}
-    <p role={message.kind === 'error' ? 'alert' : 'status'} class={message.kind}>{message.text}</p>
+    <p role={message.kind === 'error' ? 'alert' : 'status'} class="msg {message.kind}">{message.text}</p>
   {/if}
 
-  <div class="card">
+  <Card>
     <h2>{t.permissionTitle}</h2>
-    <p>{t.permission[permiso]}</p>
+    <p class:granted={permiso === 'granted'}>{t.permission[permiso]}</p>
     {#if supported && permiso !== 'granted'}
-      <button type="button" onclick={ask} disabled={busy}>{busy ? t.working : t.ask}</button>
+      <button type="button" class="btn primary" onclick={ask} disabled={busy}>{busy ? t.working : t.ask}</button>
     {/if}
-  </div>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.prefsTitle}</h2>
-    <p>{t.prefsBody}</p>
+    <p class="hint">{t.prefsBody}</p>
     {#each OFFSET_CHOICES as offset (offset)}
       <label class="check">
         <input
@@ -158,21 +159,22 @@
       <span>{t.timeLabel}</span>
       <input
         type="time"
+        class="num"
         value={draft.time}
         oninput={(e) => (draft = setTime(draft, e.currentTarget.value))}
       />
     </label>
     {#if formError}
-      <p role="alert" class="error">{t.formError[formError]}</p>
+      <p role="alert" class="msg error">{t.formError[formError]}</p>
     {/if}
-    <button type="button" onclick={savePrefs} disabled={busy || !dirty || formError !== null}>
+    <button type="button" class="btn primary" onclick={savePrefs} disabled={busy || !dirty || formError !== null}>
       {busy ? t.working : t.save}
     </button>
-  </div>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.remindersTitle}</h2>
-    <p>{t.remindersBody}</p>
+    <p class="hint">{t.remindersBody}</p>
     <label class="check">
       <input
         type="checkbox"
@@ -192,76 +194,169 @@
       <span>{t.reminderCalculadora}</span>
     </label>
     <p>{t.reminderRespaldo} <a href="#/ajustes/respaldo">{t.reminderBackupLink}</a></p>
-    <p class="note">{t.remindersPending(pendingReminders)}</p>
-  </div>
+    <p class="hint">{t.remindersPending(pendingReminders)}</p>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.pendingTitle}</h2>
-    <p>{t.pendingCount(pending)}</p>
-    <p class="note">{t.pendingNote}</p>
-    <button type="button" onclick={reschedule} disabled={busy}>{busy ? t.working : t.reschedule}</button>
-  </div>
+    <p class="num">{t.pendingCount(pending)}</p>
+    <p class="hint">{t.pendingNote}</p>
+    <button type="button" class="btn" onclick={reschedule} disabled={busy}>{busy ? t.working : t.reschedule}</button>
+  </Card>
 
-  <div class="card">
+  <Card>
     <h2>{t.testTitle}</h2>
-    <button type="button" onclick={test} disabled={busy}>{busy ? t.working : t.test}</button>
-  </div>
+    <button type="button" class="btn" onclick={test} disabled={busy}>{busy ? t.working : t.test}</button>
+  </Card>
 
-  <details class="card">
+  <details class="battery">
     <summary>{t.battery.title}</summary>
-    <p>{t.battery.intro}</p>
-    <ol>
-      {#each t.battery.steps as step (step)}
-        <li>{step}</li>
-      {/each}
-    </ol>
-    <p class="note">{t.battery.tip}</p>
+    <div class="body">
+      <p>{t.battery.intro}</p>
+      <ol>
+        {#each t.battery.steps as step (step)}
+          <li>{step}</li>
+        {/each}
+      </ol>
+      <p class="hint">{t.battery.tip}</p>
+    </div>
   </details>
 </section>
 
 <style>
-  .card {
-    margin: 16px 0;
-    padding: 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 1.05rem;
-  }
-  summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
     font-weight: 600;
-    cursor: pointer;
   }
-  button {
-    min-height: 44px;
-    padding: 0 12px;
+  p {
+    margin: 0;
+  }
+  a {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--touch-min);
+    text-decoration: none;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .granted {
+    color: var(--ok-fg);
+    font-weight: 600;
+  }
+  .msg {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    font-weight: 600;
+  }
+  .msg.ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .msg.error {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
   }
   .check {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
+    gap: var(--sp-md);
+    min-height: var(--touch-min);
+  }
+  .check input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    accent-color: var(--primary);
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 8px 0;
+    gap: var(--sp-xs);
+  }
+  .field span {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
   }
   .field input {
-    min-height: 44px;
-    padding: 0 8px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
   }
-  .note {
-    font-size: 0.9rem;
-    opacity: 0.8;
-  }
-  .error {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
     font-weight: 600;
+    transition: background var(--t-state);
+  }
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .battery {
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+    padding: 0 var(--sp-lg) var(--sp-lg);
+  }
+  ol {
+    margin: 0;
+    padding-left: var(--sp-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-sm);
   }
 </style>

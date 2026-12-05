@@ -53,15 +53,19 @@
     position: relative;
   }
   .toggle {
-    width: 44px;
-    min-height: 44px;
+    width: var(--touch-min);
+    min-height: var(--touch-min);
     padding: 0;
     font-size: 1.4rem;
     line-height: 1;
     background: transparent;
     color: inherit;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
+    transition: background var(--t-state);
+  }
+  .toggle:active {
+    background: var(--surface-2);
   }
   .backdrop {
     position: fixed;
@@ -70,21 +74,25 @@
     padding: 0;
     border: 0;
     border-radius: 0;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.4);
   }
   .panel {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + var(--sp-sm));
     right: 0;
     z-index: 11;
-    width: min(260px, calc(100vw - 32px));
-    padding: 8px;
+    width: min(280px, calc(100vw - 32px));
+    padding: var(--sp-sm);
+    box-sizing: border-box;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     box-shadow: var(--shadow-lg);
   }
   ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -93,15 +101,19 @@
     display: flex;
     align-items: center;
     min-height: 48px;
-    padding: 0 14px;
-    border-radius: 10px;
+    padding: 0 var(--sp-md);
+    border-radius: var(--r-md);
     color: var(--text);
     text-decoration: none;
     font-weight: 500;
+    transition: background var(--t-state);
+  }
+  a:active {
+    background: var(--surface-2);
   }
   a.current {
     background: var(--primary-soft);
-    color: var(--primary);
+    color: var(--primary-soft-text);
     font-weight: 700;
   }
 </style>
