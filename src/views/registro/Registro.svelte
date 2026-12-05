@@ -12,6 +12,9 @@
   import { esRegistroLista as t } from '../../i18n/registroLista';
   import { listCategories, listMovementsByMonth } from '../../stores/movimientos';
   import { errorMessage } from '../../stores/perfil.svelte';
+  import Card from '../../ui/Card.svelte';
+  import Chip from '../../ui/Chip.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   const today = localISODate(new Date());
   const start = parseISODate(today)!;
@@ -71,27 +74,27 @@
 </script>
 
 {#snippet row(m: Movimiento)}
-  <a class="card t-{m.tipo}" href={'#' + editMovementPath(m.id)}>
-    <span class="top">
-      <strong>{m.descripcion ?? categoryName(m.categoriaId, categorias)}</strong>
-      <span class="amount">{m.tipo === 'ingreso' ? '+' : '-'}{formatCup(m.monto)}</span>
-    </span>
+  <Card href={'#' + editMovementPath(m.id)}>
+    <div class="top">
+      <strong class="name">{m.descripcion ?? categoryName(m.categoriaId, categorias)}</strong>
+      <span class="amount num t-{m.tipo}">{m.tipo === 'ingreso' ? '+' : '-'}{formatCup(m.monto)}</span>
+    </div>
     <span class="sub">
       {categoryName(m.categoriaId, categorias)}{m.contraparte ? ` · ${m.contraparte}` : ''}
     </span>
     {#if m.tipo === 'gasto' && m.justificado}
-      <span class="chip">{t.receipt}</span>
+      <div class="tags"><Chip tone="ok" icon="check" label={t.receipt} /></div>
     {/if}
-  </a>
+  </Card>
 {/snippet}
 
-<section>
+<section class="page">
   <h2>{t.title}</h2>
 
   <div class="nav">
-    <button type="button" aria-label={t.prevMonth} onclick={() => move(-1)}>‹</button>
-    <h3>{monthName(month)} {year}</h3>
-    <button type="button" aria-label={t.nextMonth} onclick={() => move(1)}>›</button>
+    <button type="button" class="step" aria-label={t.prevMonth} onclick={() => move(-1)}>‹</button>
+    <h3 class="num">{monthName(month)} {year}</h3>
+    <button type="button" class="step" aria-label={t.nextMonth} onclick={() => move(1)}>›</button>
   </div>
 
   {#if error}
@@ -99,21 +102,23 @@
   {:else if loading}
     <p>{t.loading}</p>
   {:else}
-    <dl class="totals">
-      <div>
-        <dt>{t.totals.ingresos}</dt>
-        <dd>{formatCup(totals.ingresos)}</dd>
-      </div>
-      <div>
-        <dt>{t.totals.gastos}</dt>
-        <dd>{formatCup(totals.gastos)}</dd>
-      </div>
-      <div>
-        <dt>{t.totals.neto}</dt>
-        <dd>{formatNet(totals.neto, formatCup)}</dd>
-      </div>
-    </dl>
-    <p class="count">{t.count(totals.count)}</p>
+    <Card>
+      <dl class="totals">
+        <div>
+          <dt>{t.totals.ingresos}</dt>
+          <dd class="num t-ingreso">{formatCup(totals.ingresos)}</dd>
+        </div>
+        <div>
+          <dt>{t.totals.gastos}</dt>
+          <dd class="num t-gasto">{formatCup(totals.gastos)}</dd>
+        </div>
+        <div>
+          <dt>{t.totals.neto}</dt>
+          <dd class="num">{formatNet(totals.neto, formatCup)}</dd>
+        </div>
+      </dl>
+      <p class="count num">{t.count(totals.count)}</p>
+    </Card>
 
     <div class="filters" role="group" aria-label={t.filterLabel}>
       {#each FILTERS as f (f)}
@@ -124,16 +129,30 @@
     </div>
 
     {#if empty === 'month'}
-      <p>{t.emptyMonth}</p>
-      <a class="btn" href={'#' + newMovementPath('ingreso')}>{t.firstIncome}</a>
+      <Card>
+        <div class="empty">
+          <Icon name="info" size={24} />
+          <p>{t.emptyMonth}</p>
+          <a class="btn primary" href={'#' + newMovementPath('ingreso')}>{t.firstIncome}</a>
+        </div>
+      </Card>
     {:else if empty === 'filter'}
-      <p>{t.emptyFilter[filter === 'gasto' ? 'gasto' : 'ingreso']}</p>
+      <Card>
+        <div class="empty">
+          <Icon name="info" size={24} />
+          <p>{t.emptyFilter[filter === 'gasto' ? 'gasto' : 'ingreso']}</p>
+        </div>
+      </Card>
     {:else}
       {#each groups as g (g.fecha)}
-        <h3>{formatDate(g.fecha)}</h3>
-        {#each g.items as m (m.id)}
-          {@render row(m)}
-        {/each}
+        <div class="block">
+          <div class="block-head"><h3 class="num">{formatDate(g.fecha)}</h3></div>
+          <div class="list">
+            {#each g.items as m (m.id)}
+              {@render row(m)}
+            {/each}
+          </div>
+        </div>
       {/each}
     {/if}
   {/if}
@@ -142,109 +161,199 @@
 </section>
 
 <style>
-  h2,
-  h3 {
-    margin: 12px 0 8px;
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-lg);
+    /* Room so the floating button never covers the last row. */
+    padding-bottom: 80px;
   }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+  }
+
+  /* Month selector */
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--sp-sm);
+    padding: var(--sp-xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
   }
   .nav h3 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .step {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    border: none;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 28px;
+    line-height: 1;
+    transition: background var(--t-state);
+  }
+  .step:active {
+    background: var(--surface-2);
+  }
+
+  /* Totals */
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-sm);
     margin: 0;
   }
-  button,
+  .totals dt {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.25px;
+  }
+  .totals dd {
+    margin: var(--sp-xs) 0 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+  }
+  .t-ingreso {
+    color: var(--ok);
+  }
+  .t-gasto {
+    color: var(--danger);
+  }
+  .count {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Filter */
+  .filters {
+    display: flex;
+    gap: var(--sp-xs);
+    padding: var(--sp-xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+  .filters button {
+    flex: 1;
+    min-height: 40px;
+    border: none;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+
+  /* Day groups and rows */
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  .block-head {
+    padding-bottom: var(--sp-xs);
+    border-bottom: 1px solid var(--line);
+  }
+  .block-head h3 {
+    font-size: 16px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-md);
+  }
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-md);
+  }
+  .name {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .amount {
+    flex-shrink: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .tags {
+    display: flex;
+  }
+
+  /* Empty state */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-md);
+    padding: var(--sp-md) 0;
+    color: var(--muted);
+    text-align: center;
+  }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid currentColor;
-    border-radius: 8px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
     text-decoration: none;
   }
-  .totals {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 12px 0 4px;
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
   }
-  .totals div {
-    padding: 8px;
-    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-    border-radius: 8px;
-  }
-  .totals dt {
-    font-size: 0.8em;
-    opacity: 0.75;
-  }
-  .totals dd {
-    margin: 0;
-    font-weight: 700;
-    font-size: 0.95em;
-  }
-  .count {
-    margin: 0 0 8px;
-    font-size: 0.85em;
-    opacity: 0.75;
-  }
-  .filters {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .filters button {
-    flex: 1;
-  }
-  .filters button[aria-pressed='true'] {
-    font-weight: 700;
-    outline: 2px solid currentColor;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 44px;
-    margin-bottom: 8px;
-    padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-    border-left-width: 6px;
-    border-radius: 8px;
-    color: inherit;
-    text-decoration: none;
-  }
-  .card.t-ingreso {
-    border-left-color: #2e7d32;
-  }
-  .card.t-gasto {
-    border-left-color: #c62828;
-  }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .sub {
-    font-size: 0.85em;
-    opacity: 0.75;
-  }
-  .chip {
-    align-self: flex-start;
-    font-size: 0.8em;
-    padding: 0 8px;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-  }
+
+  /* Floating add button */
   .fab {
     position: fixed;
-    right: 16px;
-    bottom: 16px;
+    right: calc(var(--sp-lg) + var(--sar, 0px));
+    bottom: calc(var(--sp-lg) + var(--sab, 0px));
     z-index: 10;
     display: flex;
     align-items: center;
@@ -252,11 +361,14 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: #1565c0;
-    color: #fff;
-    font-size: 2em;
+    background: var(--primary);
+    color: var(--primary-text);
+    font-size: 32px;
     line-height: 1;
     text-decoration: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-lg);
+  }
+  .fab:active {
+    opacity: 0.9;
   }
 </style>

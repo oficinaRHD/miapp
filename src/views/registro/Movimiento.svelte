@@ -26,6 +26,7 @@
     updateMovement,
   } from '../../stores/movimientos';
   import { errorMessage } from '../../stores/perfil.svelte';
+  import Card from '../../ui/Card.svelte';
 
   let { id, tipo = 'ingreso' }: { id?: string; tipo?: TipoMovimiento } = $props();
 
@@ -145,131 +146,136 @@
     <p class="error" role="alert">{t.loadError}: {loadFailure}</p>
     <a class="btn" href="#/registro">{t.back}</a>
   {:else if notFound}
-    <p role="status">{t.notFound}</p>
+    <p class="notice" role="status">{t.notFound}</p>
     <a class="btn" href="#/registro">{t.back}</a>
   {:else if removed}
-    <p role="status">{t.deleted}</p>
+    <p class="notice" role="status">{t.deleted}</p>
     {#if failure}
       <p class="error" role="alert">{failure}</p>
     {/if}
-    <button type="button" disabled={busy} onclick={() => void undo()}>{t.undo}</button>
+    <button type="button" class="btn primary" disabled={busy} onclick={() => void undo()}>{t.undo}</button>
     <a class="btn" href="#/registro">{t.back}</a>
   {:else}
-    <form
-      novalidate
-      onsubmit={(e) => {
-        e.preventDefault();
-        void save(false);
-      }}
-    >
-      <div class="field">
-        <span class="label" id="mv-tipo">{t.typeLabel}</span>
-        <div class="segmented" role="group" aria-labelledby="mv-tipo">
-          {#each TIPOS as tp (tp)}
-            <button
-              type="button"
-              aria-pressed={draft.tipo === tp}
-              class:on={draft.tipo === tp}
-              onclick={() => chooseTipo(tp)}
-            >
-              {t.tipo[tp]}
-            </button>
-          {/each}
-        </div>
-      </div>
-
-      <label for="mv-monto">{t.amountLabel}</label>
-      <input
-        id="mv-monto"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        placeholder={t.amountHint}
-        aria-invalid={showErrors && errors.includes('amount')}
-        bind:value={draft.montoText}
-      />
-      {#if amount !== null && amount > 0}
-        <p class="hint">{t.amountPreview(formatCup(amount))}</p>
-      {/if}
-      {#if showErrors && errors.includes('amount')}
-        <p class="error" role="alert">{t.error('amount')}</p>
-      {/if}
-
-      <label for="mv-fecha">{t.dateLabel}</label>
-      <input
-        id="mv-fecha"
-        type="date"
-        aria-invalid={showErrors && errors.includes('date')}
-        bind:value={draft.fecha}
-      />
-      {#if showErrors && errors.includes('date')}
-        <p class="error" role="alert">{t.error('date')}</p>
-      {/if}
-
-      <label for="mv-categoria">{t.categoryLabel}</label>
-      <select
-        id="mv-categoria"
-        aria-invalid={showErrors && (errors.includes('category') || errors.includes('category-type'))}
-        bind:value={draft.categoriaId}
+    <Card>
+      <form
+        novalidate
+        onsubmit={(e) => {
+          e.preventDefault();
+          void save(false);
+        }}
       >
-        <option value="">{t.categoryPlaceholder}</option>
-        {#each options as c (c.id)}
-          <option value={c.id}>{c.nombre}</option>
-        {/each}
-      </select>
-      {#if showErrors && errors.includes('category')}
-        <p class="error" role="alert">{t.error('category')}</p>
-      {/if}
-      {#if showErrors && errors.includes('category-type')}
-        <p class="error" role="alert">{t.error('category-type')}</p>
-      {/if}
+        <div class="field">
+          <span class="label" id="mv-tipo">{t.typeLabel}</span>
+          <div class="segmented" role="group" aria-labelledby="mv-tipo">
+            {#each TIPOS as tp (tp)}
+              <button
+                type="button"
+                aria-pressed={draft.tipo === tp}
+                class:on={draft.tipo === tp}
+                onclick={() => chooseTipo(tp)}
+              >
+                {t.tipo[tp]}
+              </button>
+            {/each}
+          </div>
+        </div>
 
-      <label for="mv-desc">{t.descriptionLabel}</label>
-      <input id="mv-desc" type="text" autocomplete="off" bind:value={draft.descripcion} />
+        <label for="mv-monto">{t.amountLabel}</label>
+        <input
+          id="mv-monto"
+          class="money num"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder={t.amountHint}
+          aria-invalid={showErrors && errors.includes('amount')}
+          bind:value={draft.montoText}
+        />
+        {#if amount !== null && amount > 0}
+          <p class="hint num">{t.amountPreview(formatCup(amount))}</p>
+        {/if}
+        {#if showErrors && errors.includes('amount')}
+          <p class="error" role="alert">{t.error('amount')}</p>
+        {/if}
 
-      <label for="mv-contraparte">{t.counterpartLabel[draft.tipo]}</label>
-      <input id="mv-contraparte" type="text" autocomplete="off" bind:value={draft.contraparte} />
+        <label for="mv-fecha">{t.dateLabel}</label>
+        <input
+          id="mv-fecha"
+          type="date"
+          aria-invalid={showErrors && errors.includes('date')}
+          bind:value={draft.fecha}
+        />
+        {#if showErrors && errors.includes('date')}
+          <p class="error" role="alert">{t.error('date')}</p>
+        {/if}
 
-      <label for="mv-metodo">{t.methodLabel}</label>
-      <select id="mv-metodo" bind:value={draft.metodo}>
-        {#each METODOS as m (m)}
-          <option value={m}>{t.metodo[m]}</option>
-        {/each}
-      </select>
+        <label for="mv-categoria">{t.categoryLabel}</label>
+        <select
+          id="mv-categoria"
+          aria-invalid={showErrors && (errors.includes('category') || errors.includes('category-type'))}
+          bind:value={draft.categoriaId}
+        >
+          <option value="">{t.categoryPlaceholder}</option>
+          {#each options as c (c.id)}
+            <option value={c.id}>{c.nombre}</option>
+          {/each}
+        </select>
+        {#if showErrors && errors.includes('category')}
+          <p class="error" role="alert">{t.error('category')}</p>
+        {/if}
+        {#if showErrors && errors.includes('category-type')}
+          <p class="error" role="alert">{t.error('category-type')}</p>
+        {/if}
 
-      {#if draft.tipo === 'ingreso'}
-        <label class="check">
-          <input type="checkbox" bind:checked={draft.cuentaParaVentas} />
-          <span>{t.countsLabel}</span>
-        </label>
-        <p class="hint">{t.countsHint}</p>
-      {:else}
-        <label class="check">
-          <input type="checkbox" bind:checked={draft.justificado} />
-          <span>{t.receiptLabel}</span>
-        </label>
-        <p class="hint">{t.receiptHint}</p>
-      {/if}
+        <label for="mv-desc">{t.descriptionLabel}</label>
+        <input id="mv-desc" type="text" autocomplete="off" bind:value={draft.descripcion} />
 
-      {#if failure}
-        <p class="error" role="alert">{failure}</p>
-      {/if}
-      {#if notice}
-        <p role="status">{notice}</p>
-      {/if}
+        <label for="mv-contraparte">{t.counterpartLabel[draft.tipo]}</label>
+        <input id="mv-contraparte" type="text" autocomplete="off" bind:value={draft.contraparte} />
 
-      <button type="submit" disabled={busy || !dirty}>{t.save}</button>
-      {#if !id}
-        <button type="button" disabled={busy} onclick={() => void save(true)}>
-          {t.saveAndAnother}
-        </button>
-      {:else}
-        <button type="button" class="danger" disabled={busy} onclick={() => void remove()}>
-          {t.remove}
-        </button>
-      {/if}
-      <a class="btn" href="#/registro">{t.cancel}</a>
-    </form>
+        <label for="mv-metodo">{t.methodLabel}</label>
+        <select id="mv-metodo" bind:value={draft.metodo}>
+          {#each METODOS as m (m)}
+            <option value={m}>{t.metodo[m]}</option>
+          {/each}
+        </select>
+
+        {#if draft.tipo === 'ingreso'}
+          <label class="check">
+            <input type="checkbox" bind:checked={draft.cuentaParaVentas} />
+            <span>{t.countsLabel}</span>
+          </label>
+          <p class="hint">{t.countsHint}</p>
+        {:else}
+          <label class="check">
+            <input type="checkbox" bind:checked={draft.justificado} />
+            <span>{t.receiptLabel}</span>
+          </label>
+          <p class="hint">{t.receiptHint}</p>
+        {/if}
+
+        {#if failure}
+          <p class="error" role="alert">{failure}</p>
+        {/if}
+        {#if notice}
+          <p class="notice" role="status">{notice}</p>
+        {/if}
+
+        <div class="buttons">
+          <button type="submit" class="btn primary" disabled={busy || !dirty}>{t.save}</button>
+          {#if !id}
+            <button type="button" class="btn" disabled={busy} onclick={() => void save(true)}>
+              {t.saveAndAnother}
+            </button>
+          {:else}
+            <button type="button" class="btn danger" disabled={busy} onclick={() => void remove()}>
+              {t.remove}
+            </button>
+          {/if}
+          <a class="btn ghost" href="#/registro">{t.cancel}</a>
+        </div>
+      </form>
+    </Card>
   {/if}
 </section>
 
@@ -279,66 +285,155 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--sp-md);
   }
-  h2,
+  .movement {
+    gap: var(--sp-lg);
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
   p {
     margin: 0;
   }
+  label:not(.check),
+  .label {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  /* Fields */
   input[type='text'],
   input[type='date'],
   select {
     width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-md);
     box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
     font-size: 16px;
   }
-  button,
+  input[aria-invalid='true'],
+  select[aria-invalid='true'] {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+  .money {
+    min-height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  /* Income / expense switch */
+  .segmented {
+    display: flex;
+    gap: var(--sp-xs);
+    padding: var(--sp-xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+  .segmented button {
+    flex: 1;
+    min-height: 44px;
+    border: none;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .segmented button.on {
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-md);
+    min-height: var(--touch-min);
+  }
+  .check input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+  }
+
+  /* Messages */
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .error {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    font-weight: 600;
+  }
+  .notice {
+    padding: var(--sp-sm) var(--sp-md);
+    border-radius: var(--r-md);
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    font-weight: 600;
+  }
+
+  /* Buttons */
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-sm);
+  }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: var(--touch-min);
+    padding: 0 var(--sp-lg);
     box-sizing: border-box;
-    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
     text-decoration: none;
+    transition: background var(--t-state);
   }
-  .btn {
-    border: 1px solid currentColor;
-    border-radius: 8px;
+  .btn:active {
+    background: var(--surface-2);
   }
-  .segmented {
-    display: flex;
-    gap: 8px;
+  .btn.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
   }
-  .segmented button {
-    flex: 1;
+  .btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
   }
-  .segmented button.on {
-    font-weight: 700;
-    outline: 2px solid currentColor;
+  .btn.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
   }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-  }
-  .check input {
-    flex: none;
-    width: 24px;
-    height: 24px;
-  }
-  .hint {
-    opacity: 0.75;
-    font-size: 0.9em;
-  }
-  .error {
-    color: #d32f2f;
-  }
-  .danger {
-    color: #d32f2f;
+  .btn:disabled {
+    opacity: 0.5;
   }
 </style>

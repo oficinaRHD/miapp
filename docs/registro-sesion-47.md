@@ -1,51 +1,59 @@
-# Registro de sesión 47: M6 paso 6a (permiso POST_NOTIFICATIONS)
+# Registro de sesión 47: tema visual de Stitch (pasos 8 y 9: Registro y Movimiento)
 
-Fecha: 28/10/2026
+Fecha: 05/12/2026
 
-## Contexto
-Desde Android 13, una app solo puede mostrar el diálogo de permiso de notificaciones si declara `POST_NOTIFICATIONS` en su manifiesto. La [documentación del plugin](https://capacitorjs.com/docs/apis/local-notifications) pide llamar a `checkPermissions()` y `requestPermissions()` (la app ya lo hace) pero no dice si el plugin declara el permiso por su cuenta. No pude leer el manifiesto del plugin (npm y GitHub no están accesibles desde la sesión), así que se declara explícitamente en el manifiesto de la app. Declararlo de más no hace daño.
+Continúa el `registro-sesion-46.md` (pasos 1 a 7). Requiere los tokens y los componentes de `src/ui/` de esos pasos.
 
 ## Creado / modificado
-| Ruta | Contenido |
-|---|---|
-| `scripts/add-notification-permission.mjs` | Añade `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />` a `android/app/src/main/AndroidManifest.xml`, junto a los demás permisos. No hace nada si ya está; no toca el archivo si falla |
+Sin dependencias nuevas, sin lógica fiscal nueva. El bloque `<script>` de las dos vistas se conserva igual; solo cambian el marcado, los estilos y los imports de `src/ui/`.
 
-Sin código de la app, sin pruebas nuevas (`npm test` sigue en `474 passed`), sin dependencias.
+| Paso | Ruta | Contenido |
+|---|---|---|
+| 8 | `src/views/registro/Registro.svelte` | V06: selector de mes, tarjeta de totales, filtro Todos / Ingresos / Gastos, filas por día, estados vacíos y botón "+" |
+| 9 | `src/views/registro/Movimiento.svelte` | V07: formulario en una tarjeta, interruptor Ingreso / Gasto, monto grande, errores en línea y botones |
 
 ## Decisiones
-- No se añaden `SCHEDULE_EXACT_ALARM` ni `USE_EXACT_ALARM`: los avisos son inexactos a propósito (ver `02`, sección 5).
-- No se añade `RECEIVE_BOOT_COMPLETED`: la documentación no dice si el plugin reprograma tras un reinicio. Se comprueba en el teléfono (abajo). La app ya reprograma todo al abrirla.
-- La carpeta `android/` debe estar en git para que el cambio llegue al APK de GitHub Actions (así lo dice `02`).
+- El signo "+" o "-" y las etiquetas dicen el tipo; el verde y el rojo de los montos son un refuerzo, no lo único que informa.
+- Se quitó el borde de color a la izquierda de las filas; la marca "Con comprobante" es ahora un Chip con icono.
+- El botón "+" flotante usa el color primario y respeta las barras del teléfono (`--sab`, `--sar`). La página deja 80 px abajo para que no tape la última fila.
+- Movimiento: los botones van apilados al final del formulario (no fijos abajo), para que el teclado no los tape. "Eliminar" lleva borde rojo.
+- Un campo con error lleva borde rojo grueso y el mensaje debajo.
 
 ## Pendiente
-- Prueba en teléfono real (criterio de M6); si los avisos no sobreviven a un reinicio, anotarlo en la guía de V16 y decidir si se añade el receptor de arranque.
-- `01`, `04` y `05` por actualizar.
+- Vistas por migrar: Calculadora, Ajustes y subpantallas (Perfil, Notificaciones, Respaldo, Feriados, Apariencia, Acerca de), Onboarding y el Menú [☰].
+- Prueba visual en el teléfono, en claro y oscuro.
 
 ## Qué se verificó y qué no
-- Verificado: el script en copias de prueba de un manifiesto típico de Capacitor y en uno sin permisos (añade, no duplica, avisa si falta el archivo).
-- **No verificado**: el efecto en el APK real (que aparezca el diálogo de permiso en Android 13 o superior).
+- Verificado al escribirlos: los bloques `{#if}`, `{#each}` y `{#snippet}` quedan balanceados.
+- **No verificado**: compilación y aspecto, hasta que se apliquen.
 
 ## Actualizar en el proyecto
-- `02-arquitectura-y-stack.md`, sección 5 (Permisos): "`POST_NOTIFICATIONS` declarado a mano en `AndroidManifest.xml` (`scripts/add-notification-permission.mjs`)".
+- `05-plan-de-desarrollo.md`: avance del hito de restilizado con Stitch (V06 y V07 hechas).
+- Los `Registro.svelte` y `Movimiento.svelte` subidos sueltos al proyecto son los antiguos; sustituirlos si se quieren conservar como referencia.
 
 ## Pasos para aplicar (Termux)
 ```bash
 cd ~/miapp && git pull
-unzip -o ~/storage/downloads/m6-paso6a.zip
-node scripts/add-notification-permission.mjs
-git diff android
+unzip -o ~/storage/downloads/tema-paso9.zip
+npx svelte-check 2>&1 | grep -i "registro\|src/ui"
+npm test
+npm run build
 ```
-Debe salir `PATCHED` (o `ALREADY` si ya estaba) y el `git diff` debe mostrar una sola línea añadida en `AndroidManifest.xml`. Si dice `MISSING`, pega la salida de `ls android/app/src/main`.
+Esperado: `svelte-check` sin líneas de `registro` ni `src/ui`, `471 passed` y el build sin errores.
 
 ```bash
 git add .
-git commit -m "chore: declare POST_NOTIFICATIONS permission in the Android manifest (M6 step 6a)"
+git commit -m "feat: restyle Registro and Movimiento with Stitch design (theme steps 8-9)"
 git push
 ```
 
-## Cómo probar (APK nuevo; si puedes, desinstala y reinstala para ver el diálogo de nuevo)
-1. Android 13 o superior: en Notificaciones, "Permitir notificaciones" abre el diálogo del sistema. Acepta: el estado pasa a "Permitidas."
-2. "Enviar notificación de prueba", cierra la app: llega en unos 10 segundos.
-3. Ajustes de Android, Apps, Asistente TCP, Notificaciones: aparecen los canales "Vencimientos" y "Recordatorios".
-4. Niega el permiso en el sistema: la app lo muestra como "Bloqueadas." y Inicio avisa; nada se rompe.
-5. Reinicio: programa un aviso para dentro de 5 minutos, reinicia el teléfono sin abrir la app y comprueba si llega. Anota el resultado.
+## Cómo probar
+1. Menú [☰], Registro: selector de mes con flechas; tarjeta con Ingresos, Gastos y Neto; el filtro activo va relleno en teal.
+2. Cambia de filtro: los totales no cambian, solo la lista.
+3. Cada fila muestra descripción, monto con signo, categoría y contraparte; los gastos justificados llevan el chip "Con comprobante".
+4. Mes sin movimientos: tarjeta con el mensaje y el botón "Registrar el primer ingreso".
+5. Botón "+" abajo a la derecha: abre un movimiento nuevo (de gasto si el filtro es Gastos).
+6. Movimiento nuevo: cambia entre Ingreso y Gasto, escribe `1,250.50` (se ve la vista previa del monto), guarda con campos vacíos para ver los errores en rojo y luego completa y guarda.
+7. "Guardar y añadir otro" conserva tipo, fecha, categoría y método.
+8. Edita un movimiento, elimínalo y usa "Deshacer".
+9. Ajustes, Apariencia, Oscuro: repasa las dos pantallas.
