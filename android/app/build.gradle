@@ -17,7 +17,7 @@ android {
         applicationId "com.oficinarhd.asistentetcp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
         versionName "0.1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
